@@ -1,0 +1,213 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, displayName, email, photoURL, partnerId, salary
+    //
+    // Collection: transactions
+    // Fields: id, type, amount, category, description, date, createdBy
+    //
+    // Collection: tasks
+    // Fields: id, title, description, status, dueDate, assignedTo, createdBy
+    //
+    // Collection: assets
+    // Fields: id, name, value, type, description, lastUpdated
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "namdoan.ka@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUser(data) {
+      return data.uid is string && data.email is string && isValidEmail(data.email);
+    }
+
+    function isValidTransaction(data) {
+      return data.type in ['income', 'expense'] &&
+             data.amount is number && data.amount >= 0 &&
+             data.category is string && data.category.size() > 0 &&
+             data.date is string &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidTask(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.status in ['pending', 'completed'] &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidAsset(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.value is number && data.value >= 0 &&
+             data.type in ['savings', 'investment', 'physical'];
+    }
+
+    function isValidGoal(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.targetAmount is number && data.targetAmount > 0 &&
+             data.currentAmount is number && data.currentAmount >= 0 &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidMilestone(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.date is string &&
+             data.type in ['anniversary', 'financial', 'personal'];
+    }
+
+    function isValidWishlistItem(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.status in ['want', 'bought'] &&
+             data.createdBy == request.auth.uid;
+    }
+
+    function isValidChallenge(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.type in ['savings', 'no-spend', 'task', 'fitness'] &&
+             data.status in ['active', 'completed', 'failed'] &&
+             data.target is number && data.target >= 0;
+    }
+
+    function isValidMood(data) {
+      return data.userId == request.auth.uid &&
+             data.mood in ['happy', 'neutral', 'sad', 'stressed', 'excited'] &&
+             data.date is string;
+    }
+
+    function isValidDebt(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.creditor is string &&
+             data.amount is number && data.amount >= 0 &&
+             data.paidAmount is number && data.paidAmount >= 0 &&
+             data.status in ['active', 'paid'];
+    }
+
+    function isValidNote(data) {
+      return data.fromId == request.auth.uid &&
+             data.content is string && data.content.size() > 0 &&
+             data.type in ['love', 'gratitude', 'apology'];
+    }
+
+    function isValidDateIdea(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.cost in ['free', 'low', 'medium', 'high'] &&
+             data.isCompleted is bool;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidTask(request.resource.data);
+      allow update: if isAuthenticated() && isValidTask(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /assets/{assetId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow update: if isAuthenticated() && isValidAsset(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /goals/{goalId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidGoal(request.resource.data);
+      allow update: if isAuthenticated() && isValidGoal(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /milestones/{milestoneId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMilestone(request.resource.data);
+      allow update: if isAuthenticated() && isValidMilestone(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /wishlist/{itemId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidWishlistItem(request.resource.data);
+      allow update: if isAuthenticated() && isValidWishlistItem(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /challenges/{challengeId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidChallenge(request.resource.data);
+      allow update: if isAuthenticated() && isValidChallenge(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /moods/{moodId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidMood(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.userId) && isValidMood(request.resource.data);
+      allow delete: if isAuthenticated() && isOwner(resource.data.userId);
+    }
+
+    match /debts/{debtId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidDebt(request.resource.data);
+      allow update: if isAuthenticated() && isValidDebt(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+
+    match /notes/{noteId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidNote(request.resource.data);
+      allow update: if isAuthenticated() && isOwner(resource.data.fromId) && isValidNote(request.resource.data);
+      allow delete: if isAuthenticated() && isOwner(resource.data.fromId);
+    }
+
+    match /dateIdeas/{ideaId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidDateIdea(request.resource.data);
+      allow update: if isAuthenticated() && isValidDateIdea(request.resource.data);
+      allow delete: if isAuthenticated();
+    }
+  }
+}

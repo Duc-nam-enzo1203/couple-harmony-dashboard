@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "partnerId": { "type": "string", "description": "UID of the partner" },
+        "salary": { "type": "number", "description": "Monthly salary" }
+      },
+      "required": ["uid", "email"]
+    },
+    "transaction": {
+      "title": "Transaction",
+      "description": "Income or expense record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["type", "amount", "category", "date", "createdBy"]
+    },
+    "task": {
+      "title": "Task",
+      "description": "Shared to-do item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "assignedTo": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "status", "createdBy"]
+    },
+    "asset": {
+      "title": "Asset",
+      "description": "Savings, investments, or physical assets",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "value": { "type": "number" },
+        "type": { "type": "string", "enum": ["savings", "investment", "physical"] },
+        "description": { "type": "string" },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "value", "type"]
+    },
+    "goal": {
+      "title": "Goal",
+      "description": "Shared savings goals",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "category": { "type": "string" },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "targetAmount", "currentAmount", "createdBy"]
+    },
+    "milestone": {
+      "title": "Milestone",
+      "description": "Important dates for the couple",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["anniversary", "financial", "personal"] }
+      },
+      "required": ["title", "date", "type"]
+    },
+    "wishlist": {
+      "title": "Wishlist Item",
+      "description": "Things the couple wants to buy",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "price": { "type": "number" },
+        "link": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["want", "bought"] },
+        "createdBy": { "type": "string" }
+      },
+      "required": ["title", "status", "createdBy"]
+    },
+    "challenge": {
+      "title": "Couple Challenge",
+      "description": "Gamified goals for the couple",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "type": { "type": "string", "enum": ["savings", "no-spend", "task", "fitness"] },
+        "target": { "type": "number" },
+        "current": { "type": "number" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "completed", "failed"] }
+      },
+      "required": ["title", "type", "target", "startDate", "endDate", "status"]
+    },
+    "mood": {
+      "title": "Daily Mood",
+      "description": "Daily mood check-in for the couple",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "mood": { "type": "string", "enum": ["happy", "neutral", "sad", "stressed", "excited"] },
+        "note": { "type": "string" }
+      },
+      "required": ["userId", "date", "mood"]
+    },
+    "debt": {
+      "title": "Debt",
+      "description": "Debts and loans to manage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "creditor": { "type": "string" },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "interestRate": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "paid"] },
+        "category": { "type": "string" }
+      },
+      "required": ["title", "creditor", "amount", "paidAmount", "status"]
+    },
+    "note": {
+      "title": "Love Note",
+      "description": "Sweet messages or gratitude notes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fromId": { "type": "string" },
+        "toId": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["love", "gratitude", "apology"] }
+      },
+      "required": ["fromId", "content", "date", "type"]
+    },
+    "dateIdea": {
+      "title": "Date Idea",
+      "description": "Ideas for couple dates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "cost": { "type": "string", "enum": ["free", "low", "medium", "high"] },
+        "category": { "type": "string" },
+        "isCompleted": { "type": "boolean" }
+      },
+      "required": ["title", "cost", "isCompleted"]
+    }
+  },
+  "firestore": {
+    "users": { "schema": "user", "description": "User profiles" },
+    "transactions": { "schema": "transaction", "description": "Shared financial records" },
+    "tasks": { "schema": "task", "description": "Shared tasks" },
+    "assets": { "schema": "asset", "description": "Shared assets" },
+    "goals": { "schema": "goal", "description": "Shared savings goals" },
+    "milestones": { "schema": "milestone", "description": "Shared milestones" },
+    "wishlist": { "schema": "wishlist", "description": "Shared wishlist" },
+    "challenges": { "schema": "challenge", "description": "Shared couple challenges" },
+    "moods": { "schema": "mood", "description": "Daily mood check-ins" },
+    "debts": { "schema": "debt", "description": "Shared debts" },
+    "notes": { "schema": "note", "description": "Shared love notes" },
+    "dateIdeas": { "schema": "dateIdea", "description": "Shared date ideas" }
+  }
+}
